@@ -63,11 +63,11 @@ const COSTA = (() => {
   /* paradas: x = centro, xm = centro en movil, alto = altura de escena que debe verse entera (330 si no se dice) */
   const PARADAS = {
     cartera: { x: -3120, xm: -3110 }, watchlist: { x: -700, xm: -750 }, mercados: { x: 5640, xm: 5160 }, heatmaps: { x: 8200, xm: 8300 }, energia: { x: 12250, xm: 12090 }, resultados: { x: 15000, xm: 14860 },
-    macro: { x: 18150, xm: 18150, alto: 225 }, velas: { x: 20450, xm: 20250 }, analisis: { x: 22650, xm: 22520 }, lectura: { x: 26100, xm: 25950, alto: 280 }
+    macro: { x: 18150, xm: 18150, alto: 225 }, crecimiento: { x: 20900, xm: 21430, alto: 225 }, tipos: { x: 23650, xm: 24230, alto: 225 }, analisis: { x: 27150, xm: 27020 }, lectura: { x: 30600, xm: 30450, alto: 280 }
   };
 
   const dibujar = () => {
-    let o = mar(-1300, 1900, 5, [[-100, 40, 300, 90]]) + mar(10300, 29300, 9, [[12090, -10, 300, 70], [12990, -140, 130, 24], [22550, 40, 420, 110], [11530, -158, 170, 22], [23540, -60, 130, 60], [26500, -60, 110, 60], [20130, -40, 190, 110], [20630, -50, 130, 80], [20950, -100, 90, 50]]);
+    let o = mar(-1300, 1900, 5, [[-100, 40, 300, 90]]) + mar(10300, 33800, 9, [[12090, -10, 300, 70], [12990, -140, 130, 24], [27050, 40, 420, 110], [11530, -158, 170, 22], [28040, -60, 130, 60], [31000, -60, 110, 60], [21650, -95, 170, 50], [20130, -40, 190, 110], [20630, -50, 130, 80], [20950, -100, 90, 50]]);
     const at = (h, x, d = 0) => h.y(x) + d;
 
     /* sierra del fondo, de punta a punta */
@@ -121,8 +121,10 @@ const COSTA = (() => {
     /* 8. mar abierto (Macro dibuja su propia ola encima) */
     let al = gaviota(15430, -352, .5) + gaviota(15520, -322, .36) + gaviota(16400, -338, .42);
 
-    /* 9. las velas (pantallas de datos de Macro) */
-    al += gaviota(18080, -340, .55) + gaviota(18160, -306, .4);
+    /* 9. Crecimiento: un carguero a lo lejos. Inflacion y tipos: una islita en el horizonte */
+    o += carguero(21530, -88, .31) + gaviota(20560, -196, .34) + gaviota(20622, -180, .26) + `<g transform="translate(${24420 - 722 * 1.25} ${HZ - 652 * 1.25}) scale(1.25)">${medes('curvas')}</g>` + gaviota(23420, -200, .3);
+
+    o += mueve(2300, al); al = '';
 
     /* 10. el faro */
     const ESC = .94, tx = 20200 - 890 * ESC, ty = 34 - 1066 * ESC;
@@ -130,7 +132,7 @@ const COSTA = (() => {
 
     /* 11. las Medes, en el horizonte */
     al += `<g transform="translate(${23600 - 700 * 2.1} ${HZ - 652 * 2.1}) scale(2.1)">${medes('curvas')}</g>` + gaviota(23160, -300, .55) + gaviota(23240, -270, .4) + gaviota(24120, -310, .45);
-    return o + mueve(2300, al);
+    return o + mueve(6800, al);
   };
 
   /* vineta para dentro de las paginas: una loma con masia, olivos, un molino que gira y un tractor que va por el camino. Sin marco: la loma separa dos partes */
