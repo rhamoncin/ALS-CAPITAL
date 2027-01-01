@@ -24,7 +24,7 @@ const MENU = {
 };
 /* PAG[nombre] = { g: apartado, lugar, alto: 'corto'|'cinta'|'' , datos: [archivos] o funcion, html(arg), listo(arg), clic(q, e) } */
 const PAG = {}; let sitio = null, arg = '', turno = 0;
-const submenu = () => { const [n, l] = MENU[PAG[sitio].g] || []; return !l || l.length < 2 ? '' : `<nav class="sub" aria-label="Apartados de ${n}">${l.map(([n, h]) => `<a href="#${h}" ${h == (PAG[sitio].en || sitio) ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`; };
+const submenu = () => { const [n, l] = MENU[PAG[sitio].g] || []; return !l || l.length < 2 ? '' : `<nav class="sub" aria-label="Apartados de ${n}">${l.map(([n, h]) => `<a href="#${h}" data-t="${n}" ${h == (PAG[sitio].en || sitio) ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`; };
 
 /* ---------- camara ---------- */
 let svg, esce, caja = null, viaje = 0;
@@ -122,7 +122,7 @@ const desliza = () => $$('.tabla').forEach(x => { const m = () => x.classList.to
 
 /* ---------- piezas comunes ---------- */
 const cif = a => `<div class="cifras">${a.map(([n, v, t]) => `<div><b class="${t ? '' : cl(v)}">${t || pct(v)}</b>${n}</div>`).join('')}</div>`;
-const titular = (h, p, c) => `<div class="titular ancho"><div><h1>${h}</h1>${submenu()}${p ? `<p>${p}</p>` : ""}</div>${c || ''}</div>`;
+const titular = (h, p, c) => `<div class="titular ancho"><div>${submenu()}<h1>${h}</h1>${p ? `<p>${p}</p>` : ""}</div>${c || ''}</div>`;
 const pildoras = (id, l, v, n) => `<div class="pild" id="${id}" role="group" ${n ? `aria-label="${n}"` : ''}>${l.map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${k == v}">${n}</button>`).join('')}</div>`;
 const fuente = t => `<p class="fuente">${t}</p>`, bloque = (t, p, g, f) => `<figure class="bloque"><figcaption><h3>${t}</h3><p>${p}</p></figcaption>${g}${f ? fuente(f) : ''}</figure>`;   // f: fuente y fecha, debajo y en pequeno
 const calor = (v, te) => v == null ? '' : `background:color-mix(in srgb,var(--${v < 0 ? 'baja' : 'sube'}) ${Math.round(Math.min(1, Math.abs(v) / te) * 46)}%,var(--papel))`;
