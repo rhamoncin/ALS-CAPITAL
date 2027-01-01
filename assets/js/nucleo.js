@@ -35,12 +35,12 @@ const encuadre = s => {
     return [(mv ? L.xm : L.x) - a / 2, -(h - pie) / k, a, h / k];
   }
   const r = w / h, an = r >= 1.5 ? Math.min(2640, Math.max(2400, 1300 * r)) : Math.min(2400, Math.max(w < 600 ? 1050 : 1350, 1350 * r)), k = w / an, t = $('.portada h1'), fin = t.offsetTop + t.offsetHeight + t.offsetParent.offsetTop * (t.offsetParent != $('.portada'));
-  const y = r < 1 ? 285 - (fin + 76) / k : Math.min(590 - (fin + 26) / k, 285 - 150 / k);   // el paisaje empieza donde acaba el titular
+  const y = r < 1 ? 285 - (fin + 76) / k : Math.min(590 - (fin + 26) / k, 285 - 135 / k);   // el paisaje empieza donde acaba el titular
   return [(an < 1200 ? 2335 : 2400) - an, y, an, an * h / w];
 };
 const pon = b => { caja = b; svg.setAttribute('viewBox', b.map(v => v.toFixed(1)).join(' ')); };
-/* portada y costa son dos dibujos: solo uno esta visible. En la portada, el barco fondea siempre por encima de la ola del primer plano */
-const coloca = s => { const por = s == 'inicio', b = encuadre(s); $('#m-portada').style.display = por ? '' : 'none'; $('#m-costa').style.display = por ? 'none' : ''; svg.dataset.m = por ? 'portada' : 'costa'; if (por) $('#fondeo').setAttribute('transform', `translate(0 ${Math.min(0, b[1] + b[3] - 100 * b[2] / esce.clientWidth - 1262).toFixed(0)})`); return b; };
+/* portada y costa son dos dibujos: solo uno esta visible. En la portada, el barco fondea siempre por encima de la ola del primer plano y, si sube mucho, a la izquierda de la plataforma */
+const coloca = s => { const por = s == 'inicio', b = encuadre(s); $('#m-portada').style.display = por ? '' : 'none'; $('#m-costa').style.display = por ? 'none' : ''; svg.dataset.m = por ? 'portada' : 'costa'; if (por) { const dy = Math.min(0, b[1] + b[3] - 100 * b[2] / esce.clientWidth - 1262); $('#fondeo').setAttribute('transform', `translate(${dy < -130 ? -390 : 0} ${dy.toFixed(0)})`); } return b; };
 let fundido = 0;
 const volar = s => {
   cancelAnimationFrame(viaje); clearTimeout(fundido); document.body.classList.remove('viaja', 'funde'); const otro = (s == 'inicio' ? 'portada' : 'costa') != svg.dataset.m;
@@ -50,10 +50,10 @@ const volar = s => {
 };
 const vuela = b => { const a = caja, t0 = performance.now(), dura = 1000 + Math.min(900, Math.abs(a[0] - b[0]) / 9); document.body.classList.add('viaja'); const paso = t => { const u = Math.max(0, Math.min(1, (t - t0) / dura)), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; pon(a.map((v, i) => v + (b[i] - v) * e)); if (u < 1) viaje = requestAnimationFrame(paso); else { document.body.classList.remove('viaja'); senales(); } }; viaje = requestAnimationFrame(paso); };
 const aPantalla = (x, y) => [(x - caja[0]) / caja[2] * esce.clientWidth, (y - caja[1]) / caja[3] * esce.clientHeight];
-const SEN = { BNO: 2110, QQQ: 1700, SPY: 1880, WSML: 2310 }, SENM = { BNO: 1715, QQQ: 2105, SPY: 1700, WSML: 2310 };
+const SEN = { BNO: 2110, QQQ: 1700, SPY: 1880, WSML: 2200 }, SENM = { BNO: 1715, QQQ: 2105, SPY: 1700, WSML: 2310 };
 const senales = () => {   // la senal que taparia la masia sube por encima del tejado
   if (sitio != 'inicio') return; const S = caja[2] < 1700 ? SENM : SEN, W = esce.clientWidth;
-  $('#senales').innerHTML = MUNDO.CRESTAS.map(c => { const [x, y] = aPantalla(S[c.k], MUNDO.punto(c.k, S[c.k])); return `<button type="button" data-t="${c.k}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px"><span>${c.n} <b>${pct(ult(DATOS[c.k]) - 100)}</b></span><i></i></button>`; }).join('');
+  $('#senales').innerHTML = MUNDO.CRESTAS.map(c => { const [x, y] = aPantalla(S[c.k], MUNDO.punto(c.k, S[c.k])); return `<button type="button" data-t="${c.k}" style="left:${x.toFixed(0)}px;top:${Math.min(y, esce.clientHeight - 64).toFixed(0)}px"><span>${c.n} <b>${pct(ult(DATOS[c.k]) - 100)}</b></span><i></i></button>`; }).join('');
   const m = $('#o-masia').getBoundingClientRect();
   $$('#senales button').forEach(b => { const s = b.firstChild; let r = s.getBoundingClientRect(); const d = Math.min(0, W - 5 - r.right) || Math.max(0, 5 - r.left); if (d) s.style.transform = `translateX(${d}px)`; r = s.getBoundingClientRect(); if (r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top) b.lastChild.style.height = b.lastChild.offsetHeight + r.bottom - m.top + 12 + 'px'; });
 };
