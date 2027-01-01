@@ -24,7 +24,7 @@ const MENU = {
 };
 /* PAG[nombre] = { g: apartado, lugar, alto: 'corto'|'cinta'|'' , datos: [archivos] o funcion, html(arg), listo(arg), clic(q, e) } */
 const PAG = {}; let sitio = null, arg = '', turno = 0;
-const submenu = () => { const [n, l] = MENU[PAG[sitio].g] || []; return !l || l.length < 2 ? '' : `<nav class="sub" aria-label="Apartados de ${n}">${l.map(([n, h]) => `<a href="#${h}" data-t="${n}" ${h == (PAG[sitio].en || sitio) ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`; };
+const submenu = () => { const [n, l] = MENU[PAG[sitio].g] || []; return !l || l.length < 2 ? '' : `<nav class="sub" aria-label="Apartados de ${n}">${l.map(([n, h]) => `<a href="#${h}" data-rotulo="${n}" ${h == (PAG[sitio].en || sitio) ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`; };
 
 /* ---------- camara ---------- */
 let svg, esce, caja = null, viaje = 0;
@@ -144,7 +144,7 @@ const ir = async () => {
   const d = typeof p.datos == 'function' ? p.datos(a) : p.datos || [], listo = d.every(f => pedidos[f]?.ya);
   if (!listo) { $('#pagina').innerHTML = `<div class="dentro"><p class="ancho espera">Cargando datos…</p></div>`; scrollTo(0, 0); if (s != 'inicio') lugar ? pon(encuadre(s)) : volar(s); }
   try { await Promise.all(d.map(f => carga(f).then(() => pedidos[f].ya = true))); } catch (e) { if (mio == turno) $('#pagina').innerHTML = `<div class="dentro"><p class="ancho espera">No se ha podido cargar «${esc(e.message)}». Comprueba la conexión y vuelve a entrar.</p></div>`; return; }
-  if (mio != turno) return; render(); scrollTo(0, 0); if (listo) lugar ? pon(encuadre(s)) : volar(s);
+  if (mio != turno) return; try { render(); } catch (e) { console.error(e); $('#pagina').innerHTML = `<div class="dentro"><div class="titular ancho"><div>${submenu()}<p>Esta pantalla no se ha podido mostrar. <a href="#${s}" onclick="location.reload()">Volver a cargar</a></p></div></div></div>`; } scrollTo(0, 0); if (listo) lugar ? pon(encuadre(s)) : volar(s);
 };
 const arranca = () => {
   svg = $('#mundo'); esce = $('#escena');
@@ -154,6 +154,7 @@ const arranca = () => {
   svg.addEventListener('pointermove', lee); svg.addEventListener('pointerup', lee); svg.addEventListener('pointerleave', e => dedo(e) || ($('#lector').hidden = true));
   addEventListener('pointerdown', e => { if (!dedo(e)) return; $('#lector').hidden = true; $$('.graf,.horizonte,.campo').forEach(x => { if (x.contains(e.target)) return; x.querySelector('.cur')?.setAttribute('visibility', 'hidden'); const f = x.querySelector('.ficha'); if (f) f.hidden = true; }); });
   $('#pagina').onclick = e => {
+    if (e.target.closest('.sub')) return;   // el submenu solo navega: no llega a los botones de la pagina
     const q = a => e.target.closest(`[data-${a}]`)?.dataset[a], o = q('o'), r = q('ir');
     if (o) { const [id, i] = o.split(','), k = ORD[id]; ORD[id] = k?.[0] != i ? [+i, 1] : k[1] > 0 ? [+i, -1] : null; repinta(); }
     else if (r != null) $('#r' + r).scrollIntoView({ behavior: calma ? 'auto' : 'smooth' });
