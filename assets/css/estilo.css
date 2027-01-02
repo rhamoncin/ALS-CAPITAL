@@ -233,3 +233,7 @@ body[data-sitio=macro] .titular{padding-bottom:0}.antes{--tinta:#a3b1cc;--claro:
 @media(min-width:821px) and (orientation:portrait){body{--portada:min(100svh - 212px,290px + 64vw)}}
 @media(max-width:820px) and (orientation:portrait){body{--portada:calc(231px + 64vw)}body[data-sitio=inicio] #pie{height:44px}}
 @media(max-width:599px) and (orientation:portrait){body{--portada:calc(271px + 82vw)}}
+/* los nombres de la ultima semana, siempre en una linea; en movil, el largo se abrevia */
+.secs span,.seis span{white-space:nowrap}.secs em{font-style:normal}.secs .corto{display:none}
+@media(max-width:820px){.secs .largo{display:none}.secs .corto{display:inline}}
+@media(max-width:385px){.seis span{font-size:14px;gap:6px}.seis small{font-size:13px}}
