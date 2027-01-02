@@ -51,7 +51,7 @@ const MUNDO = (() => {
     let o = `<clipPath id="${id}"><path d="${forma}"/></clipPath>` + P(plano ? 'n' + nivel : 'p0', forma);
     let lin = '', man = ''; const N = 24, { T, V } = niveles(ys, N, c.sem), xs = pts.map(p => p[0]);
     for (let k = 1; k <= N; k++) lin += trazos(xs, V[k - 1], Math.floor(r() * 14));
-    for (const [a, b, h] of laderas(pts, c)) { const ia = Math.round((a - c.x0) / STEP), ib = Math.round((b - c.x0) / STEP), A = [], B = []; for (let i = ia; i <= ib; i++) { const u = (i - ia) / (ib - ia), y = ys[i], g = Math.pow(Math.sin(Math.PI * Math.pow(u, .72)), .85); A.push([pts[i][0] - u * 10, y]); B.push([pts[i][0] - g * h * .16, y + g * h]); } man += P('t', curva(A) + 'L' + curva(B.reverse()).slice(1) + 'Z'); }
+    for (const [a, b, h] of laderas(pts, c)) { const ia = Math.round((a - c.x0) / STEP), ib = Math.round((b - c.x0) / STEP), A = [], B = []; for (let i = ia; i <= ib; i++) { const u = (i - ia) / (ib - ia), y = ys[i], g = Math.pow(Math.sin(Math.PI * Math.pow(u, .72)), .85); A.push([pts[i][0], y - 3]); B.push([pts[i][0] - g * h * .16, y + g * h]); } man += P('t', curva(A) + 'L' + curva(B.reverse()).slice(1) + 'Z'); }
     o += `<g clip-path="url(#${id})">${man}${plano ? '' : P('l f', lin)}</g>`;
     if (!plano) o += P('l g', curva(pts));
     return o + `<g class="${c.k == 'c3' ? 'delante' : ''}">` + espuma(c.x0 + 8, c.k == 'c2' ? 1300 : c.d0 + 150, x => c.k == 'c3' ? c.agua + 2 : fondo(c, x), c.agua > 1000 ? 74 : 20 + (c.agua - 690) * .18, r) + '</g>';
