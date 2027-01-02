@@ -1,4 +1,4 @@
-/* El mundo: un unico paisaje dibujado por codigo. Las crestas son series de mercado.
+/* El mundo: un unico paisaje dibujado por codigo. Las montanas tienen forma fija; sus carteles salen de PORTADA.cimas.
    dibujarMundo(tecnica) devuelve el interior del <svg>. tecnica: 'curvas' | 'pliegues' | 'planos' */
 const MUNDO = (() => {
   const f = n => n.toFixed(1);
@@ -9,16 +9,17 @@ const MUNDO = (() => {
   const recta = p => 'M' + p.map(q => f(q[0]) + ' ' + f(q[1])).join('L');
   const suave = (a, s) => a.map((_, i) => { let n = 0, w = 0; for (let k = -Math.ceil(s * 3); k <= s * 3; k++) { const j = clamp(i + k, 0, a.length - 1), g = Math.exp(-k * k / (2 * s * s || 1)); n += a[j] * g; w += g; } return n / w; });
 
-  /* crestas: x0 = punta en el mar, d0..d1 = tramo con datos, y = [minimo, maximo], agua = nivel de la orilla */
-  const CRESTAS = [
-    { k: 'BNO', n: 'Brent', x0: 1235, d0: 1390, d1: 2290, y: [640, 285], agua: 690, s: 2.6, sem: 3 },
-    { k: 'QQQ', n: 'Nasdaq 100', x0: 1120, d0: 1270, d1: 2330, y: [705, 505], agua: 765, s: 2.2, sem: 5 },
-    { k: 'SPY', n: 'S&P 500', x0: 1215, d0: 1350, d1: 2300, y: [835, 655], agua: 905, s: 2.2, sem: 8 },
-    { k: 'WSML', n: 'Small caps', x0: 1690, d0: 1800, d1: 2420, y: [1060, 890], agua: 1192, s: 2.2, sem: 11 }
-  ];
+  /* crestas, de la mas alta a la mas baja. La forma es fija (nacio de la cotizacion de 2026); los carteles son los cuatro activos de PORTADA.cimas, del que mas gana al que menos. x0 = punta en el mar, d0..d1 = tramo con datos, y = [minimo, maximo], agua = nivel de la orilla */
+  const FORMA = [[100.0,104.1,106.7,112.4,111.0,111.3,116.3,133.8,165.1,184.4,185.3,155.7,163.3,173.1,188.1,177.1,172.6,151.3,154.9,129.8,123.7,118.3,139.2,154.6,146.3,137.3,149.3,145.6,157.2,171.9,164.9,168.6,164.7,174.1,191.8,172.2,150.4,151.1,156.8,147.7,136.7,149.0,148.4],[100.0,102.0,99.0,103.1,97.2,98.0,99.0,99.4,97.2,94.8,90.9,98.7,104.3,108.1,109.5,115.1,116.1,120.2,116.6,118.8,116.6,117.7,117.2,114.8,111.3,117.7,118.8,115.7,115.5,116.4,120.7,120.1,123.3,118.5,114.7,110.9,109.8,107.4,106.0,104.9,102.0,110.2,107.8],[100.0,101.8,99.4,102.0,99.4,100.0,100.8,100.5,97.7,95.1,92.7,99.1,102.9,104.7,105.3,108.3,108.7,110.9,108.4,110.0,107.7,110.2,110.3,109.6,108.8,113.4,113.3,112.3,112.2,112.1,113.4,112.1,114.0,113.2,111.4,110.3,110.0,107.1,106.8,105.8,101.0,107.7,106.1],[100.0,104.3,105.0,106.9,106.4,107.8,109.0,108.1,105.3,102.3,101.2,102.6,108.6,109.9,110.4,111.0,110.6,114.2,112.1,115.6,114.3,115.7,114.4,112.8,113.1,117.1,117.5,117.8,117.2,114.2,114.4,112.3,110.7,111.8,112.0,113.2,113.7,108.3,109.8,110.2,106.5,109.3,108.7]];
+  const SUAVE = 5, CRESTAS = [
+    { k: 'c0', x0: 1235, d0: 1390, d1: 2290, y: [640, 285], agua: 690, sem: 3 },
+    { k: 'c1', x0: 1120, d0: 1270, d1: 2330, y: [705, 505], agua: 765, sem: 5 },
+    { k: 'c2', x0: 1215, d0: 1350, d1: 2300, y: [835, 655], agua: 905, sem: 8 },
+    { k: 'c3', x0: 1690, d0: 1800, d1: 2420, y: [1060, 890], agua: 1192, sem: 11 }
+  ].map((c, i) => ({ ...c, ...PORTADA.cimas[i], v: FORMA[i] }));
   const STEP = 10, X1 = 2760;
   const cresta = c => {
-    const s = suave(DATOS[c.k], c.s), mn = Math.min(...s), mx = Math.max(...s), Y = v => lerp(c.y[0], c.y[1], (v - mn) / (mx - mn));
+    const v = c.v, s = suave(Array.from({ length: 85 }, (_, i) => { const u = i / 84 * (v.length - 1), k = Math.min(Math.floor(u), v.length - 2); return lerp(v[k], v[k + 1], u - k); }), SUAVE), mn = Math.min(...s), mx = Math.max(...s), Y = v => lerp(c.y[0], c.y[1], (v - mn) / (mx - mn));
     const at = x => { const t = clamp((x - c.d0) / (c.d1 - c.d0), 0, 1) * (s.length - 1), i = Math.floor(t); return Y(lerp(s[i], s[Math.min(i + 1, s.length - 1)], t - i)); };
     const r0 = at(c.d0), pts = [];
     for (let x = c.x0; x <= X1; x += STEP) {
@@ -38,17 +39,22 @@ const MUNDO = (() => {
   /* ys = perfil; devuelve los niveles ya recortados: cada curva se interrumpe donde la tapa la anterior, asi nunca se cruzan */
   const niveles = (ys, N, sem, gap = 11, sesgo = 2.2) => { const tope = ys.slice(), T = [ys], V = []; let acum = 0; for (let k = 1; k <= N; k++) { acum += gap + k * .62; const sm = suave(ys, 1 + k * .9), sh = k * sesgo; V.push(sm.map((_, i) => { const y = sm[clamp(Math.round(i - sh), 0, sm.length - 1)] + acum + Math.sin(i / 11 + k * .23 + sem) * Math.min(k, 9) * .9, ok = y > tope[i] + 5; tope[i] = Math.max(tope[i], y); return ok ? y : null; })); T.push(tope.slice()); } return { T, V }; };
   const trazos = (xs, v, a = 0) => { let o = '', t = []; for (let i = a; i <= v.length; i++) { if (i < v.length && v[i] != null) t.push([xs[i], v[i]]); else { if (t.length > 9) o += curva(t.filter((_, j) => j % 3 == 0 || j == t.length - 1)); t = []; } } return o; };
+  /* tramos que bajan hacia la derecha desde una cima: [desde, hasta, grosor de la sombra] */
+  const laderas = (pts, c) => {
+    const R = []; let i = pts.findIndex(p => p[0] >= c.d0 - 60);
+    while (i < pts.length - 1) { while (i < pts.length - 1 && pts[i + 1][1] <= pts[i][1]) i++; let j = i; while (j < pts.length - 1 && pts[j + 1][1] > pts[j][1]) j++; const cae = pts[j][1] - pts[i][1]; if (cae > 22 && j - i > 7) R.push([pts[i][0], Math.min(X1, pts[j][0] + (pts[j][0] - pts[i][0]) * .25), clamp(cae * .95, 46, 150)]); i = j + 1; }
+    return R;
+  };
   const colinaCurvas = (c, pts, plano, nivel) => {
     const r = rnd(c.sem * 77), id = 'c' + c.k, ys = pts.map(p => p[1]);
     const forma = curva(pts) + `L${X1} ${f(fondo(c, X1))}` + pts.slice().reverse().filter((_, i) => i % 3 == 0).map(p => `L${f(p[0])} ${f(fondo(c, p[0]))}`).join('') + 'Z';
     let o = `<clipPath id="${id}"><path d="${forma}"/></clipPath>` + P(plano ? 'n' + nivel : 'p0', forma);
     let lin = '', man = ''; const N = 24, { T, V } = niveles(ys, N, c.sem), xs = pts.map(p => p[0]);
     for (let k = 1; k <= N; k++) lin += trazos(xs, V[k - 1], Math.floor(r() * 14));
-    const mancha = (xa, xb, k1, k2) => { const ia = Math.round((xa - c.x0) / STEP), ib = Math.round((xb - c.x0) / STEP), A = [], B = []; for (let i = ia; i <= ib; i += 2) { const u = (i - ia) / (ib - ia), t = Math.pow(Math.sin(Math.PI * u), .7), m = lerp(T[k1][i], T[k2][i], lerp(.15, .85, u)); A.push([pts[i][0], lerp(m, T[k1][i], t)]); B.push([pts[i][0], lerp(m, T[k2][i], t)]); } man += P(plano ? 'n' + (nivel + 1) : 't', curva(A) + 'L' + curva(B.reverse()).slice(1) + 'Z'); };
-    for (const m of c.manchas || []) mancha(...m);
+    for (const [a, b, h] of laderas(pts, c)) { const ia = Math.round((a - c.x0) / STEP), ib = Math.round((b - c.x0) / STEP), A = [], B = []; for (let i = ia; i <= ib; i++) { const u = (i - ia) / (ib - ia), y = ys[i], g = Math.pow(Math.sin(Math.PI * Math.pow(u, .72)), .85); A.push([pts[i][0] - u * 10, y]); B.push([pts[i][0] - g * h * .16, y + g * h]); } man += P('t', curva(A) + 'L' + curva(B.reverse()).slice(1) + 'Z'); }
     o += `<g clip-path="url(#${id})">${man}${plano ? '' : P('l f', lin)}</g>`;
     if (!plano) o += P('l g', curva(pts));
-    return o + espuma(c.x0 + 8, c.k == 'SPY' ? 1300 : c.d0 + 150, x => c.k == 'WSML' ? c.agua + 2 : fondo(c, x), c.agua > 1000 ? 74 : 20 + (c.agua - 690) * .18, r);
+    return o + `<g class="${c.k == 'c3' ? 'delante' : ''}">` + espuma(c.x0 + 8, c.k == 'c2' ? 1300 : c.d0 + 150, x => c.k == 'c3' ? c.agua + 2 : fondo(c, x), c.agua > 1000 ? 74 : 20 + (c.agua - 690) * .18, r) + '</g>';
   };
   const filos = {}, enFilo = (t, x) => { const i = Math.max(1, t.findIndex(p => p[0] >= x)); return lerp(t[i - 1][1], t[i][1], (x - t[i - 1][0]) / (t[i][0] - t[i - 1][0])); };
   const colinaPliegues = (c, pts) => {
@@ -131,10 +137,6 @@ const MUNDO = (() => {
     aro(892, 1064, 196, 5); aro(400, 862, 104, 3); aro(1290, 905, 90, 3); /* ondas al pie del viaducto: nunca por encima de su base */ for (let i = 1; i <= 4; i++) { const q = []; for (let x = 1352 + i * 20; x <= 1712 - i * 16; x += 24) { const u = (x - 1352 - i * 20) / (360 - i * 36); q.push([x, 1196 + i * 3 + Math.sin(Math.PI * u) * (4 + i * 9) + Math.sin(x / 40 + i) * 1.5]); } l += curva(q); }
     return o + P('l f', `M-600 652H2800${l}`);
   };
-  CRESTAS[0].manchas = [[1500, 1900, 2, 7], [1960, 2420, 5, 11]];
-  CRESTAS[1].manchas = [[1190, 1680, 2, 7], [1820, 2260, 3, 9]];
-  CRESTAS[2].manchas = [[1420, 1760, 4, 10], [1980, 2420, 2, 8]];
-  CRESTAS[3].manchas = [[1900, 2280, 3, 8]];
 
   const pts = {}; let tecAct = 'curvas';
   const dibujar = tec => {
@@ -142,14 +144,14 @@ const MUNDO = (() => {
     const pl = tec == 'planos', colina = (c, i) => `<g class="cresta" data-k="${c.k}">` + (tec == 'pliegues' ? colinaPliegues(c, pts[c.k]) : colinaCurvas(c, pts[c.k], pl, i + 1)) + '</g>';
     const Y = (k, x, d = 0) => yEn(pts[k], x) + d, pi = (k, x, s, sem, d = 6) => pino(x, Y(k, x, d), s, sem, tec);
     let o = mar(tec) + '<g id="o-medes">' + medes(tec) + '</g>';
-    o += colina(CRESTAS[0], 0) + pi('BNO', 1500, .34, 6);
-    o += colina(CRESTAS[1], 1) + pi('QQQ', 1318, .42, 9) + pi('QQQ', 1362, .52, 10) + cipres(1930, Y('QQQ', 1930, 8), .42, tec) + cipres(1950, Y('QQQ', 1950, 8), .5, tec) + cipres(1968, Y('QQQ', 1968, 8), .4, tec);
-    o += colina(CRESTAS[2], 2) + '' + pi('SPY', 1470, .62, 16) + pi('SPY', 2130, .6, 18);
-    o += viaducto() + boca(1374, VIA.y - 2) + `<clipPath id="tunel"><rect x="1378" y="820" width="736" height="120"/></clipPath><g clip-path="url(#tunel)"><g id="tren">${tren()}</g></g>`;
-    o += colina(CRESTAS[3], 3) + cipres(1968, Y('WSML', 1968, 14), .86, tec) + cipres(1996, Y('WSML', 1996, 14), 1.05, tec) + '<g id="o-masia">' + masia(2062, Y('WSML', 2062, 24), 1) + '</g>';
+    o += colina(CRESTAS[0], 0) + pi('c0', 1500, .34, 6);
+    o += colina(CRESTAS[1], 1) + pi('c1', 1318, .42, 9) + pi('c1', 1362, .52, 10) + cipres(1930, Y('c1', 1930, 8), .42, tec) + cipres(1950, Y('c1', 1950, 8), .5, tec) + cipres(1968, Y('c1', 1968, 8), .4, tec);
+    o += colina(CRESTAS[2], 2) + '' + pi('c2', 1470, .62, 16) + pi('c2', 2130, .6, 18);
+    o += viaducto() + boca(VIA.x0 + 31, VIA.y - 2) + `<clipPath id="tunel"><rect x="${VIA.x0 + 35}" y="820" width="707" height="120"/></clipPath><g clip-path="url(#tunel)"><g id="tren">${tren()}</g></g>`;
+    o += colina(CRESTAS[3], 3) + cipres(1968, Y('c3', 1968, 14), .86, tec) + cipres(1996, Y('c3', 1996, 14), 1.05, tec) + '<g id="o-masia">' + masia(2062, Y('c3', 2062, 24), 1) + '</g>';
     const cl = ['p0', 't0', 'p0', 'p0', 't0'], nn = ['n3', 'n4', 'n3', 'n4', 'n3'];
     [[1830, 2900, 1290, 1150, 70, 15, 14], [1650, 2560, 1420, 1330, 90, 17, 14], [1900, 2900, 1530, 1380, 100, 22, 15], [1520, 2300, 1640, 1560, 70, 30, 15], [1960, 2900, 1760, 1640, 110, 34, 15]].forEach((a, i) => o += loma(...a, pl ? nn[i] : cl[i], tec, i));
-    o += pino(1985, 1372, 1.25, 33, tec) + pino(2300, 1400, 1.7, 31, tec);
+    o += `<g class="delante">${pino(1985, 1372, 1.25, 33, tec) + pino(2300, 1400, 1.7, 31, tec)}</g>`;
     o += islote(tec) + '<g id="o-faro">' + faro(862, 958, 1) + '</g>' + '<g id="o-plat">' + plataforma(400, 862, 1) + '</g>' + '<g id="fondeo"><g id="barca">' + barca(470, 1248, .95) + '</g></g>' + gaviota(150, 606, .5) + gaviota(212, 584, .36) + gaviota(276, 612, .3) + gaviota(1090, 560, .6) + gaviota(1150, 600, .42);
     return o;
   };

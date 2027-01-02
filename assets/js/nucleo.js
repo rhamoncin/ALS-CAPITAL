@@ -34,7 +34,7 @@ const encuadre = s => {
     const L = LUG[PAG[s].lugar], mv = w <= 820, pie = 24, k = (h - pie - 6) / (L.alto || 330), a = w / k;
     return [(mv ? L.xm : L.x) - a / 2, -(h - pie) / k, a, h / k];
   }
-  const r = w / h, an = r >= 1.5 ? Math.min(2640, Math.max(2400, 1300 * r)) : Math.min(2400, Math.max(w < 600 ? 1050 : 1350, 1350 * r)), k = w / an, t = $('.portada h1'), fin = t.offsetTop + t.offsetHeight + t.offsetParent.offsetTop * (t.offsetParent != $('.portada'));
+  const r = innerHeight > innerWidth ? Math.min(.99, w / h) : w / h, an = r >= 1.5 ? Math.min(2640, Math.max(2400, 1300 * r)) : Math.min(2400, Math.max(w < 600 ? 1050 : 1350, 1350 * r)), k = w / an, t = $('.portada h1'), fin = t.offsetTop + t.offsetHeight + t.offsetParent.offsetTop * (t.offsetParent != $('.portada'));
   const y = r < 1 ? 285 - (fin + 76) / k : Math.min(590 - (fin + 26) / k, 285 - 135 / k);   // el paisaje empieza donde acaba el titular
   return [(an < 1200 ? 2335 : 2400) - an, y, an, an * h / w];
 };
@@ -50,10 +50,10 @@ const volar = s => {
 };
 const vuela = b => { const a = caja, t0 = performance.now(), dura = 1000 + Math.min(900, Math.abs(a[0] - b[0]) / 9); document.body.classList.add('viaja'); const paso = t => { const u = Math.max(0, Math.min(1, (t - t0) / dura)), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; pon(a.map((v, i) => v + (b[i] - v) * e)); if (u < 1) viaje = requestAnimationFrame(paso); else { document.body.classList.remove('viaja'); senales(); } }; viaje = requestAnimationFrame(paso); };
 const aPantalla = (x, y) => [(x - caja[0]) / caja[2] * esce.clientWidth, (y - caja[1]) / caja[3] * esce.clientHeight];
-const SEN = { BNO: 2110, QQQ: 1700, SPY: 1880, WSML: 2200 }, SENM = { BNO: 1715, QQQ: 2105, SPY: 1700, WSML: 2310 };
+const SEN = { c0: 2092, c1: 1700, c2: 1880, c3: 2200 }, SENM = { c0: 1694, c1: 2105, c2: 1700, c3: 2310 };
 const senales = () => {   // la senal que taparia la masia sube por encima del tejado
   if (sitio != 'inicio') return; const S = caja[2] < 1700 ? SENM : SEN, W = esce.clientWidth;
-  $('#senales').innerHTML = MUNDO.CRESTAS.map(c => { const [x, y] = aPantalla(S[c.k], MUNDO.punto(c.k, S[c.k])); return `<button type="button" data-t="${c.k}" style="left:${x.toFixed(0)}px;top:${Math.min(y, esce.clientHeight - 64).toFixed(0)}px"><span>${c.n} <b>${pct(ult(DATOS[c.k]) - 100)}</b></span><i></i></button>`; }).join('');
+  $('#senales').innerHTML = MUNDO.CRESTAS.map(c => { const [x, y] = aPantalla(S[c.k], MUNDO.punto(c.k, S[c.k])); return `<button type="button" data-t="${c.t}" style="left:${x.toFixed(0)}px;top:${Math.min(y, esce.clientHeight - 64).toFixed(0)}px"><span>${c.n} <b class="${cl(c.r)}">${pct(c.r)}</b></span><i></i></button>`; }).join('');
   const m = $('#o-masia').getBoundingClientRect();
   $$('#senales button').forEach(b => { const s = b.firstChild; let r = s.getBoundingClientRect(); const d = Math.min(0, W - 5 - r.right) || Math.max(0, 5 - r.left); if (d) s.style.transform = `translateX(${d}px)`; r = s.getBoundingClientRect(); if (r.left < m.right && r.right > m.left && r.top < m.bottom && r.bottom > m.top) b.lastChild.style.height = b.lastChild.offsetHeight + r.bottom - m.top + 12 + 'px'; });
 };
@@ -139,7 +139,7 @@ const render = () => { const p = PAG[sitio]; $('#pagina').innerHTML = p.html(arg
 const repinta = () => { const y = scrollY; render(); scrollTo(0, y); };
 const ir = async () => {
   const [s, a] = ruta(); if (s == sitio && a == arg) return; const p = PAG[s], mio = ++turno, lugar = sitio && PAG[sitio].lugar == p.lugar && sitio != 'inicio' && s != 'inicio';
-  sitio = s; arg = a; $('#lector').hidden = true; Object.assign(document.body.dataset, { sitio: s, alto: p.alto || '' }); document.title = (p.t ? p.t + ' · ' : '') + 'ALS Value';
+  sitio = s; arg = a; Object.assign(document.body.dataset, { sitio: s, alto: p.alto || '' }); document.title = (p.t ? p.t + ' · ' : '') + 'ALS Value';
   $$('#menu a').forEach(x => x.dataset.g == p.g ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   const d = typeof p.datos == 'function' ? p.datos(a) : p.datos || [], listo = d.every(f => pedidos[f]?.ya);
   if (!listo) { $('#pagina').innerHTML = `<div class="dentro"><p class="ancho espera">Cargando datos…</p></div>`; scrollTo(0, 0); if (s != 'inicio') lugar ? pon(encuadre(s)) : volar(s); }
@@ -149,10 +149,8 @@ const ir = async () => {
 const arranca = () => {
   svg = $('#mundo'); esce = $('#escena');
   $('#menu').innerHTML = Object.entries(MENU).map(([k, [n]]) => `<a href="#${k}" data-g="${k}">${n}<svg viewBox="0 0 100 7" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 4C12 0 20 0 32 3S56 7 70 3 90 1 100 3" vector-effect="non-scaling-stroke"/></svg></a>`).join('');
-  $('#senales').onclick = e => { const b = e.target.closest('button'); if (b) location.hash = b.dataset.t == 'BNO' ? 'energia' : 'mercados/' + b.dataset.t; };
-  const lee = e => { const g = e.target.closest('.cresta'), L = $('#lector'); if (!g || sitio != 'inicio') { L.hidden = true; return; } const c = MUNDO.CRESTAS.find(c => c.k == g.dataset.k), r = svg.getBoundingClientRect(), x = caja[0] + (e.clientX - r.left) / r.width * caja[2], u = (x - c.d0) / (c.d1 - c.d0); if (u < 0 || u > 1) { L.hidden = true; return; } const i = Math.round(u * (DATOS[c.k].length - 1)), [px, py] = aPantalla(x, MUNDO.punto(c.k, x)); L.hidden = false; L.style.left = px + 'px'; L.style.top = py + 'px'; L.innerHTML = `<span>${c.n}, ${dia(PORTADA.crestas[c.k].f[i])}: ${pct(DATOS[c.k][i] - 100)}</span><i></i>`; };
-  svg.addEventListener('pointermove', lee); svg.addEventListener('pointerup', lee); svg.addEventListener('pointerleave', e => dedo(e) || ($('#lector').hidden = true));
-  addEventListener('pointerdown', e => { if (!dedo(e)) return; $('#lector').hidden = true; $$('.graf,.horizonte,.campo').forEach(x => { if (x.contains(e.target)) return; x.querySelector('.cur')?.setAttribute('visibility', 'hidden'); const f = x.querySelector('.ficha'); if (f) f.hidden = true; }); });
+  $('#senales').onclick = e => { const b = e.target.closest('button'); if (b) location.hash = b.dataset.t == 'BNO' ? 'energia' : b.dataset.t == 'SX5E' ? 'mercados' : 'mercados/' + b.dataset.t; };
+  addEventListener('pointerdown', e => { if (!dedo(e)) return; $$('.graf,.horizonte,.campo').forEach(x => { if (x.contains(e.target)) return; x.querySelector('.cur')?.setAttribute('visibility', 'hidden'); const f = x.querySelector('.ficha'); if (f) f.hidden = true; }); });
   $('#pagina').onclick = e => {
     if (e.target.closest('.sub')) return;   // el submenu solo navega: no llega a los botones de la pagina
     const q = a => e.target.closest(`[data-${a}]`)?.dataset[a], o = q('o'), r = q('ir');

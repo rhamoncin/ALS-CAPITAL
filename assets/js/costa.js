@@ -102,7 +102,7 @@ const COSTA = (() => {
     /* 5. el viaducto */
     const V = { x0: 7366, x1: 8716, y: -150 }, oeste = relieve([[6560, 60], [6860, -80], [7100, -216], [7290, -262], [7400, -226], [7480, -90], [7600, 30], [7760, 120]], { n: 24, k: 1, sem: 21, gap: 11, manchas: [[6960, 7320, 2, 9]] }), este = relieve([[8360, 110], [8480, 30], [8600, -90], [8680, -226], [8800, -262], [9080, -206], [9420, -90], [9760, -40], [10000, 30]], { n: 24, k: 1, sem: 23, gap: 11, manchas: [[8800, 9240, 3, 10]] });
     let tr = oeste.svg + este.svg + `<g clip-path="url(#arcos)">${viaducto(V).replaceAll('1190', '46').replace(/V1190/g, 'V46')}</g><clipPath id="arcos"><path d="M7200 -200H8900V50H7200Z"/></clipPath>`;
-    tr += boca(7362, V.y - 2) + boca(8718, V.y - 2) + `<clipPath id="tunel2"><path d="M7366 -230H8714V-120H7366Z"/></clipPath><g clip-path="url(#tunel2)"><g class="tren2">${tren(V.y - 4)}</g></g>`;
+    tr += boca(V.x0 + 31, V.y - 2) + boca(V.x1 - 41, V.y - 2) + `<clipPath id="tunel2"><path d="M${V.x0 + 35} -230H${V.x1 - 45}V-120H${V.x0 + 35}Z"/></clipPath><g clip-path="url(#tunel2)"><g class="tren2">${tren(V.y - 4)}</g></g>`;
     const ribera = relieve([[6900, 130], [7200, 64], [7520, 40], [7800, 74], [8060, 92], [8340, 60], [8700, 30], [9080, 60], [9400, 130]], { n: 20, sem: 27, gap: 13, cls: 't0' });
     tr += ribera.svg + pino(7130, at(oeste, 7130, 10), .58, 10) + pino(7010, at(oeste, 7010, 10), .5, 9) + cipres(8900, at(este, 8900, 12), .7) + cipres(8924, at(este, 8924, 12), .86) + pino(9010, at(este, 9010, 10), .62, 16);
     o += mueve(-2400, tr);

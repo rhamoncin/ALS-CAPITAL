@@ -1,8 +1,8 @@
 /* Portada */
 {
-const P = PORTADA, N = P.niveles, L = LECTURAS[0], anual = P.periodo != 'doce meses';
-let vista = anual ? 'anio' : 'a12';
-const PERI = anual ? [['anio', P.periodo], ['mes', 'Mes'], ['sem', 'Semana']] : [['a12', 'Doce meses'], ['anio', P.fecha.slice(0, 4)], ['mes', 'Mes'], ['sem', 'Semana']];
+const P = PORTADA, N = P.niveles, L = LECTURAS[0];
+let vista = 'anio';
+const PERI = [['anio', P.periodo], ['mes', 'Mes'], ['sem', 'Semana']];
 const regla = s => {
   const W = s.clientWidth, ver = P.linea.map(a => [a.t, a.n, a[vista]]).sort((a, b) => a[2] - b[2]), mn = Math.min(0, ver[0][2]), mx = Math.max(0, ult(ver)[2]);
   if (W < 700) { const fh = 34, H = ver.length * fh + 10, r = (W - 190) / (mx - mn || 1), x0 = 132 - mn * Math.min(r, 90 / (-mn || 1)), kn = Math.min(r, 90 / (-mn || 1)), kp = (W - x0 - 66) / (mx || 1); s.setAttribute('height', H); s.setAttribute('viewBox', `0 0 ${W} ${H}`); s.innerHTML = `<path class="l" d="M${x0} 0V${H}"/>` + ver.slice().reverse().map(([t, n, v], i) => { const y = i * fh + 20, x = x0 + v * (v < 0 ? kn : kp); return `<g class="pt" data-t="${t}"><text x="0" y="${y + 5}">${n.length > 17 ? n.slice(0, 15) + '…' : n}</text><path class="l g" style="stroke:var(--${v < 0 ? 'baja' : 'sube'})" d="M${x0} ${y}H${x}"/><circle cx="${x}" cy="${y}" r="5" style="fill:var(--${v < 0 ? 'baja' : 'sube'})"/><text x="${Math.max(x, x0) + 10}" y="${y + 5}">${pct(v)}</text></g>`; }).join(''); return; }
@@ -21,7 +21,7 @@ const chispa = s => { const p = s.slice(-24), v = p.map(q => q[1]), a = Math.min
 const sectores = () => { const S = P.sectores, mx = Math.max(0, S[0][1]), mn = Math.min(0, ult(S)[1]), R = mx - mn || 1, z = -mn / R * 100; return `<div class="secs"><h3>Sectores del S&amp;P 500</h3>${S.map(([n, v]) => `<div><span>${n}</span><i><u class="${v < 0 ? 'n' : ''}" style="left:${(v < 0 ? z + v / R * 100 : z).toFixed(1)}%;width:${(Math.abs(v) / R * 100).toFixed(1)}%"></u><s style="left:${z.toFixed(1)}%"></s></i><b>${pct(v)}</b></div>`).join('')}</div>`; };
 PAG.inicio = {
   html: () => `<section class="portada"><h1>Mercados, macro e ideas de inversión</h1></section>
-  <section class="regla ancho">${pildoras('vista', PERI, vista, 'Rentabilidad: periodo')}<svg id="regla" role="img" aria-label="Rentabilidad de ${P.linea.length} activos"></svg><p class="nota">Cierre del ${diaA(P.fecha)}. Índices y sectores, con ETF y sin dividendos; Brent y WTI, precio del barril.</p></section>
+  <section class="regla ancho">${pildoras('vista', PERI, vista, 'Rentabilidad: periodo')}<svg id="regla" role="img" aria-label="Rentabilidad de ${P.linea.length} activos"></svg><p class="nota">${P.cerrado ? `${P.periodo}, año cerrado; mes y semana, hasta el ${diaA(P.fecha)}` : `Cierre del ${diaA(P.fecha)}`}. Índices y sectores, con ETF y sin dividendos; Brent y WTI, precio del barril.</p></section>
   <section class="banda"><svg class="borde" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path class="k" d="M0 120V78C140 40 260 30 420 62S700 110 860 70 1150 6 1440 40V120Z"/></svg><div class="ancho"><h2>La última semana</h2><div class="semana"><div class="seis">${[['S&amp;P 500', 'mercados/SPY', pct(P.indices.SPY.sem), P.indices.SPY.p, ''], ['Nasdaq 100', 'mercados/QQQ', pct(P.indices.QQQ.sem), P.indices.QQQ.p, ''], ['Brent', 'energia', pct(N.brent.sem), N.brent.p, num(N.brent.v) + ' $'], ['Oro', 'mercados/GLD', pct(N.oro.sem), N.oro.p, num(N.oro.v, 0) + ' $'], ['Dólar (DXY)', 'tipos', pct(N.dolar.sem), N.dolar.p, num(N.dolar.v)], ['Bono a 10 años', 'tipos', mas(N.bono.sem * 100, 0, '') + ' pb', N.bono.p, num(N.bono.v, 2) + '\u00a0%']].map(([n, h, v, p, d]) => `<a href="#${h}"><span>${n}${d ? `<small>${d}</small>` : ''}</span><b>${v}</b>${chispa(p)}</a>`).join('')}</div>${sectores()}</div><p class="nota">Línea gruesa, la semana; fina, el último mes. Cierre del ${dia(P.fecha)}; el bono, del ${dia(N.bono.f)}.</p></div></section>
   <section class="ancho destinos">
     <div class="fila"><span>Cartera<br>${dia(P.movers.ini)} a ${dia(P.movers.fin)}</span><div class="duo">${accion(P.movers.l[0], 'La que más sube')}${accion(P.movers.l[1], 'La que más baja')}</div></div>
